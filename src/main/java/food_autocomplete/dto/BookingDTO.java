@@ -2,29 +2,46 @@ package food_autocomplete.dto;
 
 import java.util.List;
 
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
+
 public class BookingDTO {
+    @NotBlank(message = "訂單編號不得為空")
     private String orderNo;
+    @NotBlank(message = "電影名稱不得為空")
     private String movieName;
+    @NotBlank(message = "影城不得為空")
     private String cinema;
+    @NotBlank(message = "電影日期不得為空")
     private String movieDate;
+    @NotBlank(message = "電影時間不得為空")
     private String movieTime;
-
-    private List<String> seats;
+    @NotEmpty(message = "請至少選擇一個座位")
+    private List<@NotBlank(message = "座位編號不得為空") String> seats;
+    @Min(value = 1, message = "至少需要買一張票")
     private Integer ticketCount;
-
+    @Min(value = 0, message = "票價不得小於零")
     private Integer ticketPrice;
+    @NotNull(message = "服務費不得為空")
+    @Min(value = 0, message = "服務費不得小於零")
     private Integer serviceFee;
+    @NotNull(message = "總金額不得為空")
+    @Min(value = 1, message = "總金額必須大於零")
     private Integer totalPrice;
-
+    @NotBlank(message = "訂購人姓名不得為空")
     private String buyerName;
+    @NotBlank(message = "訂購人電話不得為空")
     private String buyerPhone;
+    @NotBlank(message = "Email 不得為空")
+    @Email(message = "Email 格式不正確")
     private String buyerEmail;
-
     private String invoiceType;
     private String invoiceCarrier;
     private String mobileBarcode;
     private String companyName;
-
     private String companyTaxId;
     private String paymentMethod;
     private String paymentStatus;

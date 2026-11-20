@@ -16,8 +16,6 @@ public class GlobalExceptionHandler {
         // .class用來取得某個類別的class物件
         public ResponseEntity<Map<String, String>> handleValidationException(
                         MethodArgumentNotValidException ex) {
-
-                System.out.println(ex);
                 // 取得驗證錯誤的詳細資料，從中找出錯誤訊息。
                 String message = ex.getBindingResult()
                                 .getFieldErrors()
