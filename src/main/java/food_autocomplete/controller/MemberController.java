@@ -82,15 +82,15 @@ public class MemberController {
                 authorities // authorities
         );
 
-        // 建立準備回傳給前端的DTO
-        MemberResponseDTO response = new MemberResponseDTO();
-        // 從Member挑出允許回傳的資料
-        response.setMemberId(member.getMemberId());
-        response.setAccount(member.getAccount());
-        response.setName(member.getName());
-        response.setEmail(member.getEmail());
-        response.setPhone(member.getPhone());
-        response.setRole(member.getRole());
+        // // 建立準備回傳給前端的DTO
+        // MemberResponseDTO response = new MemberResponseDTO();
+        // // 從Member挑出允許回傳的資料
+        // response.setMemberId(member.getMemberId());
+        // response.setAccount(member.getAccount());
+        // response.setName(member.getName());
+        // response.setEmail(member.getEmail());
+        // response.setPhone(member.getPhone());
+        // response.setRole(member.getRole());
 
         SecurityContext context = SecurityContextHolder.createEmptyContext();
         context.setAuthentication(authentication);
@@ -99,7 +99,7 @@ public class MemberController {
                 HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, context);
 
         // 交給Spring → json → HTP response
-        return response;
+        return toResponseDTO(member);
     }
 
     @GetMapping("/me")
@@ -111,15 +111,15 @@ public class MemberController {
         // authorities = ROLE_MEMBER
         String account = authentication.getName();
         Member member = memberService.findByAccount(account);
-        MemberResponseDTO response = new MemberResponseDTO();
 
-        response.setMemberId(member.getMemberId());
-        response.setAccount(member.getAccount());
-        response.setName(member.getName());
-        response.setEmail(member.getEmail());
-        response.setPhone(member.getPhone());
-        response.setRole(member.getRole());
-        return response;
+        // MemberResponseDTO response = new MemberResponseDTO();
+        // response.setMemberId(member.getMemberId());
+        // response.setAccount(member.getAccount());
+        // response.setName(member.getName());
+        // response.setEmail(member.getEmail());
+        // response.setPhone(member.getPhone());
+        // response.setRole(member.getRole());
+        return toResponseDTO(member);
     }
 
     @PostMapping("/logout")
@@ -134,9 +134,23 @@ public class MemberController {
         String account = authentication.getName();
         // 2. 呼叫 Service 更新會員資料
         Member member = memberService.updateMember(account, dto);
-        // 3. 建立準備回傳給前端的 DTO
+
+        // // 3. 建立準備回傳給前端的 DTO
+        // MemberResponseDTO response = new MemberResponseDTO();
+        // // 4. 將更新後的會員資料放進 ResponseDTO
+        // response.setMemberId(member.getMemberId());
+        // response.setAccount(member.getAccount());
+        // response.setName(member.getName());
+        // response.setEmail(member.getEmail());
+        // response.setPhone(member.getPhone());
+        // response.setRole(member.getRole());
+
+        return toResponseDTO(member);
+    }
+
+    private MemberResponseDTO toResponseDTO(Member member) {
         MemberResponseDTO response = new MemberResponseDTO();
-        // 4. 將更新後的會員資料放進 ResponseDTO
+
         response.setMemberId(member.getMemberId());
         response.setAccount(member.getAccount());
         response.setName(member.getName());

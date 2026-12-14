@@ -14,6 +14,7 @@ import org.springframework.web.server.ResponseStatusException;
 import food_autocomplete.service.BookingService;
 import jakarta.validation.Valid;
 import food_autocomplete.dto.BookingDTO;
+import food_autocomplete.dto.BookingResponseDTO;
 import food_autocomplete.dto.SoldSeatResponseDTO;
 import food_autocomplete.entity.BookingOrder;
 
@@ -29,7 +30,7 @@ public class BookingController {
 
     @PostMapping("/booking")
     // 這裡的 Authentication 是 Spring Security 提供的登入身分資訊。
-    public Map<String, Object> booking(@Valid @RequestBody BookingDTO dto, Authentication authentication) {
+    public BookingResponseDTO booking(@Valid @RequestBody BookingDTO dto, Authentication authentication) {
 
         // 確認目前有已登入的會員
         if (authentication == null || !authentication.isAuthenticated()
@@ -40,13 +41,13 @@ public class BookingController {
         String account = authentication.getName();
         BookingOrder order = bookingService.createBooking(dto, account);
 
-        // 組合 API 回傳結果
-        Map<String, Object> result = new HashMap<>();
-        result.put("status", "success");
-        result.put("message", "訂票成功");
-        result.put("orderNo", order.getOrderNo());
+        // // 組合 API 回傳結果
+        // Map<String, Object> result = new HashMap<>();
+        // result.put("status", "success");
+        // result.put("message", "訂票成功");
+        // result.put("orderNo", order.getOrderNo());
 
-        return result;
+        return new BookingResponseDTO("success", "訂票成功", order.getOrderNo());
     }
 
     @GetMapping("/booking/list")
