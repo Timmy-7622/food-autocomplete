@@ -24,7 +24,6 @@ import food_autocomplete.exception.DuplicateEmailException;
 import food_autocomplete.exception.MemberAlreadyExistsException;
 import food_autocomplete.repository.MemberRepository;
 import food_autocomplete.service.MemberService;
-import jakarta.validation.constraints.Email;
 
 @ExtendWith(MockitoExtension.class)
 public class MemberServiceTest {

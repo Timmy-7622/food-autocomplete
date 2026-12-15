@@ -1,11 +1,13 @@
 package food_autocomplete.service;
 
 import java.util.List;
-
+import java.util.Map;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-
+import org.springframework.web.server.ResponseStatusException;
 import food_autocomplete.dto.BookingDTO;
 import food_autocomplete.dto.SoldSeatResponseDTO;
+import food_autocomplete.dto.TicketDTO;
 import food_autocomplete.entity.BookingOrder;
 import food_autocomplete.entity.Member;
 import food_autocomplete.repository.BookingOrderRepository;
@@ -16,6 +18,26 @@ public class BookingService {
     private final BookingOrderRepository bookingOrderRepository;
     private final MemberService memberService;
 
+    private static final Map<String, Integer> TICKET_PRICES = Map.of(
+            "單人套票", 330,
+            "雙人套票", 640,
+            "學生套票", 310,
+            "全票", 350,
+            "優待票", 330,
+            "敬老票", 175,
+            "愛心票", 175);
+    // 每份票種包含的座位數
+    private static final Map<String, Integer> TICKET_SEAT_COUNTS = Map.of(
+            "單人套票", 1,
+            "雙人套票", 2,
+            "學生套票", 1,
+            "全票", 1,
+            "優待票", 1,
+            "敬老票", 1,
+            "愛心票", 1);
+    // 每個座位的訂票手續費
+    private static final int SERVICE_FEE_PER_SEAT = 20;
+
     // 建構子依賴注入 DI
     public BookingService(
             BookingOrderRepository bookingOrderRepository,
@@ -25,6 +47,39 @@ public class BookingService {
     }
 
     public BookingOrder createBooking(BookingDTO dto, String account) {
+        int ticketCount = 0;
+        int ticketPrice = 0;
+        for (TicketDTO ticket : dto.getTickets()) {
+            String name = ticket.getName();
+            int count = ticket.getCount();
+            Integer price = TICKET_PRICES.get(name);
+            Integer seatCount = TICKET_SEAT_COUNTS.get(name);
+            // 驗證票種是否存在
+            if (price == null || seatCount == null) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "無效的票種");
+            }
+            if (count <= 0 || count > 100) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "購買數量不正確");
+            }
+
+            ticketCount += count * seatCount;
+            ticketPrice += count * price;
+            if (ticketCount > 100) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "超過影廳座位數量");
+            }
+        }
+        // 驗證票數與座位數是否一致
+        if (ticketCount != dto.getSeats().size()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "票數與座位數不一致");
+        }
+        // 驗證有沒有選到重複的座位
+        if (dto.getSeats().stream().distinct().count() != dto.getSeats().size()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "不得選擇重複座位");
+        }
+
+        int serviceFee = ticketCount * SERVICE_FEE_PER_SEAT;
+        int totalPrice = ticketPrice + serviceFee;
+
         BookingOrder order = new BookingOrder();
         order.setOrderNo(dto.getOrderNo());
         order.setMovieName(dto.getMovieName());
@@ -32,10 +87,10 @@ public class BookingService {
         order.setMovieDate(dto.getMovieDate());
         order.setMovieTime(dto.getMovieTime());
         order.setSeats(String.join((","), dto.getSeats()));
-        order.setTicketCount(dto.getTicketCount());
-        order.setTicketPrice(dto.getTicketPrice());
-        order.setServiceFee(dto.getServiceFee());
-        order.setTotalPrice(dto.getTotalPrice());
+        order.setTicketCount(ticketCount);
+        order.setTicketPrice(ticketPrice);
+        order.setServiceFee(serviceFee);
+        order.setTotalPrice(totalPrice);
         order.setBuyerName(dto.getBuyerName());
         order.setBuyerPhone(dto.getBuyerPhone());
         order.setBuyerEmail(dto.getBuyerEmail());

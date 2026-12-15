@@ -759,29 +759,25 @@ createApp({
       this.orderNo = this.generateOrderNo();
       const bookingData = {
         orderNo: this.orderNo,
-
         movieName: this.bookingInfo.movieName,
         cinema: this.bookingInfo.cinema,
         movieDate: this.bookingInfo.date,
         movieTime: this.bookingInfo.time,
 
         seats: this.selectedSeats.map((seat) => seat.id),
-        ticketCount: this.totalTicketCount,
-
-        ticketPrice: this.totalPrice,
-        serviceFee: this.serviceFee,
-        totalPrice: this.finalTotalPrice,
+        tickets: this.selectTickets.map((ticket) => ({
+          name: ticket.name,
+          count: ticket.count,
+        })),
 
         buyerName: this.buyer.name,
         buyerPhone: this.buyer.phone,
         buyerEmail: this.buyer.email,
-
         invoiceType: this.invoice.type,
         invoiceCarrier: this.invoice.carrier,
         mobileBarcode: this.invoice.mobileBarcode,
         companyName: this.invoice.companyName,
         companyTaxId: this.invoice.companyTaxId,
-
         //不要再寫死credit
         paymentMethod: this.payment.method,
         paymentStatus: "paid",
