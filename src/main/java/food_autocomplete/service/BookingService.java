@@ -1,5 +1,6 @@
 package food_autocomplete.service;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
@@ -75,6 +76,18 @@ public class BookingService {
         // 驗證有沒有選到重複的座位
         if (dto.getSeats().stream().distinct().count() != dto.getSeats().size()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "不得選擇重複座位");
+        }
+        // 去資料庫查與訂單一樣的場次已售座位
+        List<BookingOrder> existingOeders = bookingOrderRepository.findByMovieNameAndCinemaAndMovieDateAndMovieTime(
+                dto.getMovieName(), dto.getCinema(), dto.getMovieDate(), dto.getMovieTime());
+        for (BookingOrder existingOeder : existingOeders) {
+            List<String> soldSeats = Arrays.asList(existingOeder.getSeats().split(","));
+            for (String seat : dto.getSeats()) {
+                if (soldSeats.contains(seat)) {
+                    throw new ResponseStatusException(HttpStatus.CONFLICT,
+                            "座位 " + seat + " 已被購買，請重新選擇座位");
+                }
+            }
         }
 
         int serviceFee = ticketCount * SERVICE_FEE_PER_SEAT;

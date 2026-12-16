@@ -5,6 +5,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.server.ResponseStatusException;
+
 import java.util.Map;
 
 // RestControllerAdvice 常用於集中處理 Controller 的例外 ，並將結果寫入回應 Body
@@ -43,5 +45,14 @@ public class GlobalExceptionHandler {
                 return ResponseEntity
                                 .status(HttpStatus.CONFLICT)
                                 .body(Map.of("message", ex.getMessage()));
+        }
+
+        @ExceptionHandler(ResponseStatusException.class)
+        public ResponseEntity<Map<String, String>> handleResponseStatusException(
+                        ResponseStatusException ex) {
+
+                return ResponseEntity
+                                .status(ex.getStatusCode())
+                                .body(Map.of("message", ex.getReason()));
         }
 }

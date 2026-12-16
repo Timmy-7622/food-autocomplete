@@ -4,7 +4,6 @@ import java.util.List;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
@@ -24,7 +23,6 @@ public class BookingDTO {
     private List<@NotNull @Valid TicketDTO> tickets;
     @NotEmpty(message = "請至少選擇一個座位")
     private List<@NotBlank(message = "座位編號不得為空") String> seats;
-    @Min(value = 1, message = "至少需要買一張票")
     @NotBlank(message = "訂購人姓名不得為空")
     private String buyerName;
     @NotBlank(message = "訂購人電話不得為空")
