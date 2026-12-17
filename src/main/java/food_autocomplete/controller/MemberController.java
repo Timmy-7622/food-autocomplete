@@ -1,7 +1,8 @@
 package food_autocomplete.controller;
 
 import java.util.List;
-
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
@@ -25,6 +26,7 @@ import jakarta.servlet.http.HttpSession;
 // 請 Spring 在接收 Request Body 並轉成 MemberUpdateDTO 後，執行 DTO 上設定的驗證規則。
 import jakarta.validation.Valid;
 
+@Tag(name = "會員管理", description = "會員註冊、登入、登出及個人資料管理")
 @RestController
 @RequestMapping("/member")
 public class MemberController {
@@ -35,6 +37,7 @@ public class MemberController {
         this.memberService = memberService;
     }
 
+    @Operation(summary = "會員註冊", description = "建立新會員帳號，並加密儲存密碼")
     @PostMapping("/register")
     // Http RequestBody Body → JSON → 透過@RequestBody →
     // 轉成MemberRegisterDTO的格式後面才可以dto.getxxx
@@ -61,6 +64,7 @@ public class MemberController {
         return response;
     }
 
+    @Operation(summary = "會員登入", description = "驗證帳號密碼並建立 Session 登入狀態")
     @PostMapping("/login")
     public MemberResponseDTO login(@RequestBody MemberLoginDTO request, HttpSession session) {
         // 把Request的帳號密碼交給Service驗證
@@ -102,6 +106,7 @@ public class MemberController {
         return toResponseDTO(member);
     }
 
+    @Operation(summary = "查詢會員資料", description = "取得目前登入會員的基本資料")
     @GetMapping("/me")
     public MemberResponseDTO getCurrentMember() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
@@ -122,12 +127,14 @@ public class MemberController {
         return toResponseDTO(member);
     }
 
+    @Operation(summary = "會員登出", description = "清除會員 Session 登入狀態")
     @PostMapping("/logout")
     public String logout(HttpSession session) {
         session.invalidate();// 讓目前這個 HttpSession 失效
         return "登出成功";
     }
 
+    @Operation(summary = "修改會員資料", description = "更新會員姓名、電子郵件及電話")
     @PutMapping("/profile")
     public MemberResponseDTO updateProfile(@Valid @RequestBody MemberUpdateDTO dto, Authentication authentication) {
         // 1. 取得目前登入會員的帳號
