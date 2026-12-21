@@ -400,19 +400,87 @@ mvn test
 
 ## 資料庫設計（Database Design）
 
-使用 Oracle Database 儲存會員及電影訂票資料。
+本專案使用 Oracle Database XE 儲存會員及電影訂票資料。
 
-### MEMBER
+### ER Diagram（實體關係圖）
 
-儲存會員帳號、密碼雜湊值、姓名、電子信箱、電話及會員角色等資料。
+```mermaid
+erDiagram
+    MEMBER |o..o{ BOOKING_ORDER : places
 
-### BOOKING_ORDER
+    MEMBER {
+        NUMBER MEMBER_ID PK
+        VARCHAR2(50) ACCOUNT UK
+        VARCHAR2(100) PASSWORD
+        VARCHAR2(50) NAME
+        VARCHAR2(50) EMAIL UK
+        VARCHAR2(20) PHONE
+        VARCHAR2(50) ROLE
+        DATE CREATED_AT
+    }
 
-儲存電影名稱、影城、電影日期、電影場次、座位、票數、票價、手續費、訂單總金額及購票人資訊。
+    BOOKING_ORDER {
+        VARCHAR2(30) ORDER_NO PK
+        VARCHAR2(200) SEATS
+        NUMBER(3) TICKET_COUNT
+        NUMBER(10) TOTAL_PRICE
+        DATE CREATE_TIME
+        VARCHAR2(200) MOVIE_NAME
+        VARCHAR2(20) CINEMA
+        VARCHAR2(20) MOVIEDATE
+        VARCHAR2(20) MOVIETIME
+        NUMBER TICKETPRICE
+        NUMBER SERVICEFEE
+        VARCHAR2(20) BUYERNAME
+        NUMBER BUYERPHONE
+        VARCHAR2(35) BUYEREMAIL
+        VARCHAR2(20) INVOICETYPE
+        VARCHAR2(30) INVOICECARRIER
+        VARCHAR2(30) MOBILEBARCODE
+        VARCHAR2(30) COMPANYNAME
+        NUMBER MEMBER_ID FK
+    }
+```
 
-透過 MEMBER_ID 建立會員與訂單之間的資料關聯。
+### MEMBER（會員資料表）
 
-完整 ER Diagram 將於資料庫文件整理完成後補上。
+- MEMBER_ID：會員主鍵。
+- ACCOUNT：會員帳號，具有唯一值約束。
+- PASSWORD：儲存 BCrypt 密碼雜湊值。
+- NAME：會員姓名。
+- EMAIL：電子信箱，具有唯一值約束。
+- PHONE：會員電話。
+- ROLE：會員角色。
+- CREATED_AT：會員建立時間。
+
+### BOOKING_ORDER（電影訂單資料表）
+
+- ORDER_NO：訂單主鍵。
+- MEMBER_ID：會員外鍵。
+- MOVIE_NAME：電影名稱。
+- CINEMA：影城名稱。
+- MOVIEDATE：電影播放日期。
+- MOVIETIME：電影播放時間。
+- SEATS：訂購座位。
+- TICKET_COUNT：購票張數。
+- TICKETPRICE：電影票價。
+- SERVICEFEE：訂票手續費。
+- TOTAL_PRICE：訂單總金額。
+- CREATE_TIME：訂單建立時間。
+- 其他欄位：購票人及發票相關資訊。
+
+### 資料表關聯（Relationship）
+
+MEMBER 與 BOOKING_ORDER 為一對多（One-to-Many）關係。
+
+- 一個會員可以擁有零筆或多筆電影訂單。
+- 一筆訂單最多對應一個會員。
+- 透過 MEMBER_ID 建立資料表之間的外鍵關聯。
+- 透過會員 ID 查詢個人歷史訂單。
+- ACCOUNT 與 EMAIL 具有唯一值約束。
+
+目前資料庫允許 BOOKING_ORDER.MEMBER_ID 為 NULL，
+但應用程式的訂票流程要求會員登入後才能建立訂單。
 
 ---
 
